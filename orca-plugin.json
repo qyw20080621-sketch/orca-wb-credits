@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 2,
+  "id": "wb-credits",
+  "name": "WorkBuddy Credits",
+  "version": "0.2.0",
+  "description": "在 Orca 状态栏显示 WorkBuddy 剩余积分/额度（读取本地 Magpie API，Windows 可用）。点击查看各账户明细。",
+  "author": {
+    "name": "Owen_Q+DSH"
+  },
+  "license": "MIT",
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "index.mjs",
+  "engines": {
+    "orca": ">=1.4.290"
+  },
+  "contributes": {
+    "statusBarItems": [
+      {
+        "id": "wb-credits",
+        "text": "WB --",
+        "icon": "gauge",
+        "tone": "neutral",
+        "tooltip": "WorkBuddy 剩余积分",
+        "command": "refresh"
+      },
+      {
+        "id": "wb-session",
+        "text": "Sess --",
+        "icon": "activity",
+        "tone": "accent",
+        "tooltip": "本对话用量（积分 · tokens · 速度）",
+        "command": "refresh"
+      }
+    ],
+    "commands": [
+      {
+        "id": "refresh",
+        "title": "Refresh WorkBuddy Credits",
+        "when": "global"
+      }
+    ],
+    "panels": [
+      {
+        "id": "wb-credits-panel",
+        "title": "WorkBuddy Credits",
+        "icon": "gauge",
+        "entry": "panel/index.html",
+        "ui": "html"
+      }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      }
+    ],
+    "settings": [
+      {
+        "key": "endpoint",
+        "type": "string",
+        "title": "Magpie API 地址",
+        "default": "http://127.0.0.1:3425"
+      },
+      {
+        "key": "provider",
+        "type": "string",
+        "title": "Provider",
+        "default": "workbuddy"
+      },
+      {
+        "key": "account",
+        "type": "string",
+        "title": "账户",
+        "default": "",
+        "description": "留空=自动选最近活跃账户；也可填账户名（如 Owen）固定"
+      },
+      {
+        "key": "metric",
+        "type": "string",
+        "title": "状态栏口径",
+        "default": "remaining",
+        "enum": ["remaining", "used", "absolute"],
+        "enumLabels": ["剩余%", "已用%", "剩余 credits"]
+      },
+      {
+        "key": "interval",
+        "type": "integer",
+        "title": "刷新间隔（秒）",
+        "default": 30
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "notifications:show"
+    }
+  ]
+}

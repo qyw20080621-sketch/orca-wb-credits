@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WorkBuddy Credits</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #1b1b1f;
+        --muted: #6b6b74;
+        --card: #f6f6f8;
+        --border: #e3e3ea;
+        --good: #2f9e5b;
+        --warn: #d98a00;
+        --bad: #d64545;
+        --track: #e6e6ee;
+        --accent: #3b6df5;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a1a1e;
+          --fg: #ececf1;
+          --muted: #9a9aa6;
+          --card: #242429;
+          --border: #34343c;
+          --track: #34343c;
+          --accent: #6b93ff;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font: 13px/1.5 -apple-system, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+        padding: 12px;
+      }
+      .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+      .title { font-weight: 600; font-size: 14px; }
+      .sub { color: var(--muted); font-size: 11px; }
+      h2 { font-size: 12px; color: var(--muted); font-weight: 600; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+      button {
+        font: inherit; color: var(--fg); background: var(--card);
+        border: 1px solid var(--border); border-radius: 7px; padding: 4px 10px; cursor: pointer;
+      }
+      button:hover { border-color: var(--muted); }
+      button:disabled { opacity: 0.5; cursor: default; }
+
+      .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .kpi {
+        background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+      }
+      .kpi .k { color: var(--muted); font-size: 11px; }
+      .kpi .v { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 1px; }
+      .kpi .v .u { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 2px; }
+
+      .card {
+        background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+        padding: 10px 12px; margin-bottom: 10px;
+      }
+      .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+      .account { font-weight: 600; }
+      .plan { color: var(--muted); font-size: 11px; }
+      .win { margin-top: 8px; }
+      .win:first-of-type { margin-top: 0; }
+      .win-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 3px; }
+      .win-num { color: var(--muted); font-variant-numeric: tabular-nums; }
+      .track { height: 7px; border-radius: 999px; background: var(--track); overflow: hidden; }
+      .fill { height: 100%; border-radius: 999px; width: 0; transition: width 0.3s ease; }
+      .fill.good { background: var(--good); }
+      .fill.warn { background: var(--warn); }
+      .fill.bad { background: var(--bad); }
+      .meta { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+      table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      th, td { text-align: right; padding: 3px 4px; font-size: 11px; white-space: nowrap; }
+      th { color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); }
+      th:first-child, td:first-child { text-align: left; }
+      td.model { color: var(--muted); max-width: 84px; overflow: hidden; text-overflow: ellipsis; }
+      tr + tr td { border-top: 1px solid var(--border); }
+      .turns th, .turns td { font-size: 10px; padding: 2px 3px; }
+      .turns td.model { max-width: 62px; }
+      .bars { display: flex; gap: 6px; align-items: flex-end; height: 104px; padding-top: 4px; }
+      .bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+      .bar-track { width: 100%; height: 82px; display: flex; align-items: flex-end; }
+      .bar { width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 2px; }
+      .bar-label { font-size: 9px; color: var(--muted); margin-top: 4px; }
+
+      .err {
+        color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent);
+        border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent);
+        border-radius: 8px; padding: 10px; white-space: pre-wrap; word-break: break-word; margin-bottom: 10px;
+      }
+      .empty { color: var(--muted); padding: 12px 4px; }
+      .badge { font-size: 10px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <div>
+        <div class="title">WorkBuddy 用量</div>
+        <div class="sub" id="updated">加载中…</div>
+      </div>
+      <button id="refresh" type="button">刷新</button>
+    </div>
+    <div id="root"><div class="empty">加载中…</div></div>
+
+    <script>
+      (function () {
+        var root = document.getElementById("root");
+        var updated = document.getElementById("updated");
+        var btn = document.getElementById("refresh");
+        var bridge = null;
+        var lastSnap = null;
+        var trendModeIdx = 0;
+        var TREND_MODES = [
+          { label: "积分", val: function (w) { return w.credits || 0; }, fmt: function (v) { return v.toFixed(2) + " credits"; } },
+          { label: "费用", val: function (w) { return w.cost || 0; }, fmt: function (v) { return "$" + v.toFixed(4); } },
+          { label: "Tokens", val: function (w) { return (w.input || 0) + (w.output || 0); }, fmt: function (v) { return fmt(v) + " tok"; } }
+        ];
+
+        function pickWindow(w) {
+          if (!Array.isArray(w) || !w.length) return null;
+          var by = function (re) { return w.find(function (x) { return re.test(x.name || ""); }); };
+          return by(/total/i) || by(/extra/i) || w[0];
+        }
+        function cls(rem) {
+          if (typeof rem !== "number" || !isFinite(rem)) return "good";
+          return rem >= 50 ? "good" : rem >= 20 ? "warn" : "bad";
+        }
+        function fmt(n) {
+          if (typeof n !== "number" || !isFinite(n)) return "-";
+          var r = Math.round(n);
+          if (Math.abs(r) >= 1000000) return (r / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+          if (Math.abs(r) >= 10000) return (r / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+          return String(r);
+        }
+        function pctText(v) { return v == null ? "–" : Math.round(v) + "%"; }
+        function spdText(v) { return v == null ? "–" : Math.round(v) + " t/s"; }
+        function costText(v) { return "$" + (typeof v === "number" ? v.toFixed(4) : "0.0000"); }
+        function time(iso) {
+          if (!iso) return "";
+          try {
+            return new Date(iso).toLocaleString(undefined, {
+              month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+            });
+          } catch (e) { return String(iso); }
+        }
+        function hhmmss(iso) {
+          if (!iso) return "";
+          try {
+            var d = new Date(iso);
+            return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          } catch (e) { return String(iso); }
+        }
+        function el(tag, css, text) {
+          var e = document.createElement(tag);
+          if (css) e.className = css;
+          if (text != null) e.textContent = text;
+          return e;
+        }
+        function kpi(k, v, u) {
+          var c = el("div", "kpi");
+          c.appendChild(el("div", "k", k));
+          var vv = el("div", "v");
+          vv.appendChild(document.createTextNode(v));
+          if (u) { var uu = el("span", "u", u); vv.appendChild(uu); }
+          c.appendChild(vv);
+          return c;
+        }
+
+        function section(title) {
+          var h = el("h2", null, title);
+          root.appendChild(h);
+          return h;
+        }
+
+        function renderKpis(obj, isSession) {
+          var grid = el("div", "kpis");
+          if (isSession) {
+            grid.appendChild(kpi(obj.exact ? "积分" : "积分 (≈)", obj.credits != null ? Math.round(obj.credits) : "–", "credits"));
+            grid.appendChild(kpi("Tokens 入/出 (含子代理)", fmt(obj.input) + " / " + fmt(obj.output), ""));
+            grid.appendChild(kpi("命中率", pctText(obj.hit), ""));
+            grid.appendChild(kpi("速度", spdText(obj.speed), ""));
+            grid.appendChild(kpi("首字延迟", obj.ttft != null ? Math.round(obj.ttft) + " ms" : "–", ""));
+            grid.appendChild(kpi("轮次", String(obj.calls || 0), ""));
+          } else {
+            grid.appendChild(kpi("积分", Math.round(obj.credits || 0), "credits"));
+            grid.appendChild(kpi("费用", costText(obj.cost), ""));
+            grid.appendChild(kpi("Tokens 入/出", fmt(obj.input) + " / " + fmt(obj.output), ""));
+            grid.appendChild(kpi("缓存命中", pctText(obj.hit), ""));
+            grid.appendChild(kpi("平均速度", spdText(obj.speed), ""));
+            grid.appendChild(kpi("首字延迟", obj.ttft != null ? Math.round(obj.ttft) + " ms" : "–", ""));
+          }
+          root.appendChild(grid);
+        }
+
+        function renderTurns(turns) {
+          if (!turns || !turns.length) { root.appendChild(el("div", "empty", "本对话暂无请求记录")); return; }
+          var wrap = el("div", "card");
+          wrap.style.overflowX = "auto";
+          var t = el("table", "turns");
+          var thead = el("thead");
+          var hr = el("tr");
+          ["时间", "模型", "入/出", "命中", "速度", "首字", "积分"].forEach(function (h) { hr.appendChild(el("th", null, h)); });
+          thead.appendChild(hr); t.appendChild(thead);
+          var tb = el("tbody");
+          turns.forEach(function (r) {
+            var tr = el("tr");
+            tr.appendChild(el("td", null, hhmmss(r.t)));
+            tr.appendChild(el("td", "model", r.model || ""));
+            tr.appendChild(el("td", null, fmt(r.input) + "/" + fmt(r.output)));
+            tr.appendChild(el("td", null, pctText(r.hit)));
+            tr.appendChild(el("td", null, r.speed != null ? Math.round(r.speed) : "–"));
+            tr.appendChild(el("td", null, r.ttft != null && r.ttft > 0 ? Math.round(r.ttft) : "–"));
+            tr.appendChild(el("td", null, typeof r.credit === "number" ? r.credit.toFixed(2) : "–"));
+            tb.appendChild(tr);
+          });
+          t.appendChild(tb); wrap.appendChild(t); root.appendChild(wrap);
+        }
+
+        function renderModelTable(models, labelText) {
+          if (!models || !models.length) return;
+          root.appendChild(el("div", "meta", labelText || "按模型"));
+          var wrap = el("div", "card");
+          wrap.style.overflowX = "auto";
+          var t = el("table", "turns");
+          var thead = el("thead"), hr = el("tr");
+          ["模型", "次数", "积分", "入/出", "命中", "速度"].forEach(function (h) { hr.appendChild(el("th", null, h)); });
+          thead.appendChild(hr); t.appendChild(thead);
+          var tb = el("tbody");
+          models.forEach(function (m) {
+            var tr = el("tr");
+            tr.appendChild(el("td", "model", m.model || ""));
+            tr.appendChild(el("td", null, String(m.calls || 0)));
+            tr.appendChild(el("td", null, (m.credits || 0).toFixed(1)));
+            tr.appendChild(el("td", null, fmt(m.input) + "/" + fmt(m.output)));
+            tr.appendChild(el("td", null, pctText(m.hit)));
+            tr.appendChild(el("td", null, m.speed != null ? Math.round(m.speed) : "–"));
+            tb.appendChild(tr);
+          });
+          t.appendChild(tb); wrap.appendChild(t); root.appendChild(wrap);
+        }
+
+        function renderWeek(week) {
+          if (!week || !week.length) return;
+          var mode = TREND_MODES[trendModeIdx];
+          section("7 日趋势 · 每日" + mode.label + "（点击切换）");
+          var card = el("div", "card");
+          card.style.cursor = "pointer";
+          card.title = "点击切换：积分 / 费用 / Tokens";
+          var vals = week.map(function (w) { return mode.val(w); });
+          var max = 1;
+          vals.forEach(function (v) { if (v > max) max = v; });
+          var row = el("div", "bars");
+          week.forEach(function (w, i) {
+            var v = vals[i];
+            var col = el("div", "bar-col");
+            var track = el("div", "bar-track");
+            var bar = el("div", "bar");
+            bar.style.height = Math.max(2, Math.round((v / max) * 80)) + "px";
+            if (v <= 0) bar.style.opacity = "0.25";
+            bar.title = (w.label || "") + "：" + mode.fmt(v) + " · " + (w.calls || 0) + " 次 · 积分" + (w.credits || 0).toFixed(1) + " · $" + (w.cost || 0).toFixed(4);
+            track.appendChild(bar); col.appendChild(track);
+            var parts = (w.label || "").split(" ");
+            col.appendChild(el("div", "bar-label", parts[1] || w.label || ""));
+            row.appendChild(col);
+          });
+          card.appendChild(row);
+          var total = 0;
+          vals.forEach(function (v) { total += v; });
+          card.appendChild(el("div", "meta", "7 日合计 " + mode.fmt(total)));
+          card.addEventListener("click", function () {
+            trendModeIdx = (trendModeIdx + 1) % TREND_MODES.length;
+            render(lastSnap);
+          });
+          root.appendChild(card);
+        }
+
+        function renderCredits(accounts) {
+          if (!accounts || !accounts.length) { root.appendChild(el("div", "empty", "无 WorkBuddy 账户")); return; }
+          accounts.forEach(function (a) {
+            var card = el("div", "card");
+            var head = el("div", "card-head");
+            var left = el("div");
+            left.appendChild(el("span", "account", a.user || "（未命名）"));
+            if (a.plan) left.appendChild(el("span", "plan", "  " + a.plan));
+            head.appendChild(left);
+            if (a.last) head.appendChild(el("span", "badge", "最近活跃"));
+            card.appendChild(head);
+            (a.windows || []).forEach(function (w) {
+              var row = el("div", "win");
+              var wh = el("div", "win-head");
+              wh.appendChild(el("span", "win-name", w.name || ""));
+              wh.appendChild(el("span", "win-num", fmt(w.amount) + " / " + fmt(w.limit) + " " + (w.unit || "") + " · 剩余" + Math.round(w.remaining || 0) + "%"));
+              row.appendChild(wh);
+              var track = el("div", "track");
+              var fill = el("div", "fill " + cls(w.remaining));
+              fill.style.width = Math.max(0, Math.min(100, w.remaining || 0)) + "%";
+              track.appendChild(fill); row.appendChild(track);
+              if (w.resetsAt) row.appendChild(el("div", "meta", "重置 " + time(w.resetsAt)));
+              card.appendChild(row);
+            });
+            if (a.readAt) card.appendChild(el("div", "meta", "读取于 " + time(a.readAt)));
+            root.appendChild(card);
+          });
+        }
+
+        function render(snap) {
+          lastSnap = snap;
+          root.textContent = "";
+          if (!snap) { root.appendChild(el("div", "empty", "暂无数据")); return; }
+          if (!snap.ok && snap.error) {
+            updated.textContent = "更新失败";
+            root.appendChild(el("div", "err", "读取 Magpie 失败：\n" + snap.error + "\n\n请确认 Magpie 正在运行（默认 127.0.0.1:3425）。"));
+            return;
+          }
+          var accts = (snap.credits && snap.credits.accounts) || [];
+          updated.textContent = "已更新 " + time(snap.at) + (snap.source === "transcript" ? " · 精确(本地日志)" : "") + " · " + (accts.length) + " 账户 · 近 " + ((snap.turns || []).length) + " 轮";
+
+          if (snap.session && snap.session.calls > 0) {
+            section("本对话（当前会话）");
+            renderKpis(snap.session, true);
+            if (snap.session.last) root.appendChild(el("div", "meta", "跨度 " + time(snap.session.first) + " ~ " + time(snap.session.last)));
+          } else {
+            section("本对话（当前会话）");
+            root.appendChild(el("div", "empty", "暂无本对话请求"));
+          }
+
+          if (snap.today) {
+            section("今日");
+            renderKpis(snap.today, false);
+            if (snap.today.cache_read != null)
+              root.appendChild(el("div", "meta", "缓存读取 " + fmt(snap.today.cache_read) + " tokens"));
+            renderModelTable(snap.todayModels, "按模型（今日）");
+          }
+
+          renderWeek(snap.week);
+          renderModelTable(snap.weekModels, "按模型（7 日）");
+
+          section("最近请求（本对话）");
+          renderTurns(snap.turns);
+
+          section("积分余额");
+          renderCredits(accts);
+        }
+
+        async function load(refresh) {
+          if (!bridge) return;
+          btn.disabled = true;
+          try {
+            var snap = await bridge.request("wb.get", refresh ? { refresh: true } : undefined, { timeoutMs: 15000 });
+            render(snap);
+          } catch (e) {
+            render({ ok: false, error: (e && e.message) || String(e) });
+          } finally {
+            btn.disabled = false;
+          }
+        }
+
+        function boot() {
+          bridge = window.orca && window.orca.plugin;
+          if (!bridge) { setTimeout(boot, 50); return; }
+          btn.addEventListener("click", function () { load(true); });
+          try { bridge.on("wb.updated", function (snap) { render(snap); }); } catch (e) {}
+          load(false);
+        }
+        boot();
+      })();
+    </script>
+  </body>
+</html>
