@@ -1,6 +1,10 @@
 # WorkBuddy Credits for Orca
 
+**简体中文** · [English](README.en.md)
+
 在 [Orca](https://orca.dev) 状态栏与侧栏面板里查看 WorkBuddy 积分额度与本对话用量。数据全部来自本机，无需联网。
+
+![preview](docs/preview.svg)
 
 - **状态栏**
   - `WB xx%` — WorkBuddy 剩余积分（多账户取最近活跃，可指定）

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="-apple-system, Segoe UI, Roboto, Microsoft YaHei, sans-serif">
+  <rect width="760" height="470" rx="14" fill="#1a1a1e"/>
+  <rect x="0.5" y="0.5" width="759" height="469" rx="14" fill="none" stroke="#34343c"/>
+
+  <!-- title -->
+  <text x="24" y="38" fill="#ececf1" font-size="16" font-weight="600">wb-credits</text>
+  <text x="24" y="57" fill="#9a9aa6" font-size="12">Orca status bar &amp; sidebar panel · sample preview (illustrative data)</text>
+
+  <!-- status bar strip -->
+  <rect x="20" y="72" width="720" height="36" rx="9" fill="#242429" stroke="#34343c"/>
+  <text x="34" y="95" font-size="13">
+    <tspan fill="#6b93ff">✦ WB 78%</tspan>
+    <tspan fill="#9a9aa6">   ·   </tspan>
+    <tspan fill="#ececf1">Sess 12c · 1.2M tok · 95t/s</tspan>
+    <tspan fill="#9a9aa6" dx="300">ctx 62%   ·   deepseek · Orca</tspan>
+  </text>
+
+  <!-- section label -->
+  <text x="24" y="136" fill="#9a9aa6" font-size="11" letter-spacing="1">THIS CONVERSATION</text>
+
+  <!-- KPI tiles -->
+  <g>
+    <rect x="20" y="146" width="171" height="64" rx="10" fill="#242429" stroke="#34343c"/>
+    <text x="34" y="168" fill="#9a9aa6" font-size="11">Credits (incl. sub-agents)</text>
+    <text x="34" y="194" fill="#ececf1" font-size="20" font-weight="600">12.0<tspan fill="#9a9aa6" font-size="11" font-weight="400"> credits</tspan></text>
+
+    <rect x="203" y="146" width="171" height="64" rx="10" fill="#242429" stroke="#34343c"/>
+    <text x="217" y="168" fill="#9a9aa6" font-size="11">Cache hit</text>
+    <text x="217" y="194" fill="#ececf1" font-size="20" font-weight="600">92%</text>
+
+    <rect x="386" y="146" width="171" height="64" rx="10" fill="#242429" stroke="#34343c"/>
+    <text x="400" y="168" fill="#9a9aa6" font-size="11">Decode speed</text>
+    <text x="400" y="194" fill="#ececf1" font-size="20" font-weight="600">88<tspan fill="#9a9aa6" font-size="11" font-weight="400"> t/s</tspan></text>
+
+    <rect x="569" y="146" width="171" height="64" rx="10" fill="#242429" stroke="#34343c"/>
+    <text x="583" y="168" fill="#9a9aa6" font-size="11">First token</text>
+    <text x="583" y="194" fill="#ececf1" font-size="20" font-weight="600">2.6<tspan fill="#9a9aa6" font-size="11" font-weight="400"> s</tspan></text>
+  </g>
+
+  <!-- section label -->
+  <text x="24" y="240" fill="#9a9aa6" font-size="11" letter-spacing="1">7-DAY TREND · daily credits (click to switch cost / tokens)</text>
+
+  <!-- chart card -->
+  <rect x="20" y="250" width="720" height="140" rx="10" fill="#242429" stroke="#34343c"/>
+  <line x1="48" y1="366" x2="712" y2="366" stroke="#34343c"/>
+  <!-- bars: 7 -->
+  <g fill="#6b93ff">
+    <rect x="60"  y="326" width="52" height="40"  rx="3"/>
+    <rect x="152" y="306" width="52" height="60"  rx="3"/>
+    <rect x="244" y="286" width="52" height="80"  rx="3" opacity="0.9"/>
+    <rect x="336" y="296" width="52" height="70"  rx="3" opacity="0.85"/>
+    <rect x="428" y="276" width="52" height="90"  rx="3" opacity="0.85"/>
+    <rect x="520" y="256" width="52" height="110" rx="3" opacity="0.85"/>
+    <rect x="612" y="236" width="52" height="130" rx="3"/>
+  </g>
+  <g fill="#9a9aa6" font-size="10" text-anchor="middle">
+    <text x="86"  y="384">Dec 24</text>
+    <text x="178" y="384">25</text>
+    <text x="270" y="384">26</text>
+    <text x="362" y="384">27</text>
+    <text x="454" y="384">28</text>
+    <text x="546" y="384">29</text>
+    <text x="638" y="384">30</text>
+  </g>
+
+  <!-- recent requests -->
+  <text x="24" y="420" fill="#9a9aa6" font-size="11" letter-spacing="1">RECENT REQUESTS</text>
+  <rect x="20" y="430" width="720" height="26" rx="6" fill="#242429" stroke="#34343c"/>
+  <g fill="#9a9aa6" font-size="11">
+    <text x="34"  y="447">time</text>
+    <text x="120" y="447">model</text>
+    <text x="320" y="447">in / out</text>
+    <text x="450" y="447">hit</text>
+    <text x="520" y="447">speed</text>
+    <text x="600" y="447">first</text>
+    <text x="676" y="447">credits</text>
+  </g>
+</svg>
